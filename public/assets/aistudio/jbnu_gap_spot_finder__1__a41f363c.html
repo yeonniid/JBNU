@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0F172A">
+<title>JBNU GAP — 공강 스팟 추천기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0F172A;--panel:rgba(30,41,59,.72);--line:rgba(148,163,184,.17);--muted:#94A3B8;--text:#E5EDF8;--cyan:#67E8F9;--blue:#60A5FA;--red:#FB7185;--green:#6EE7B7;--amber:#FBBF24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1e3a5f 0,transparent 34%),radial-gradient(ellipse at 90% 18%,#183b48 0,transparent 27%),var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,select{font:inherit}.wrap{max-width:1420px;margin:auto;padding:30px 28px 54px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:16px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#67E8F9,#60A5FA);display:grid;place-items:center;color:#0F172A;font-weight:900;font-size:18px;box-shadow:0 8px 24px #22d3ee30}.brand-name{font-size:14px;letter-spacing:.16em;color:#BAE6FD;font-weight:800}.brand-sub{font-size:12px;color:var(--muted);margin-top:4px}.top-pill{border:1px solid var(--line);padding:9px 13px;border-radius:999px;color:#CBD5E1;font-size:12px;background:#ffffff08}
+.hero{margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.13em;margin-bottom:10px}.hero h1{font-size:clamp(28px,4vw,43px);line-height:1.12;letter-spacing:-.045em;margin:0 0 10px}.hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.6}.layout{display:grid;grid-template-columns:370px minmax(0,1fr);gap:18px;align-items:start}.glass{background:linear-gradient(145deg,rgba(30,41,59,.82),rgba(15,23,42,.76));border:1px solid var(--line);box-shadow:0 18px 55px #02061755,inset 0 1px #ffffff0b;backdrop-filter:blur(18px);border-radius:22px}.controls{padding:22px;position:sticky;top:16px}.section-title{font-size:15px;font-weight:800;margin:0 0 18px;display:flex;align-items:center;gap:9px}.step{width:23px;height:23px;border-radius:8px;background:#164e63;color:#A5F3FC;display:grid;place-items:center;font-size:12px}.field{margin-bottom:17px}.field label{display:block;color:#CBD5E1;font-size:12px;font-weight:700;margin-bottom:8px}.select-wrap{position:relative}.select-wrap:after{content:"⌄";position:absolute;right:14px;top:9px;color:#94A3B8;pointer-events:none}select{width:100%;appearance:none;background:#0b1427;border:1px solid #334155;color:#E2E8F0;border-radius:12px;padding:12px 36px 12px 13px;outline:none}select:focus{border-color:#67E8F9;box-shadow:0 0 0 3px #67e8f91c}.time-options{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.time-btn{padding:10px 2px;border-radius:10px;border:1px solid #334155;background:#0b1427;color:#CBD5E1;font-size:12px;cursor:pointer;transition:.2s}.time-btn.active{background:#164e63;border-color:#22d3ee;color:#A5F3FC;font-weight:800}.tags{display:flex;flex-wrap:wrap;gap:7px}.tag{border:1px solid #334155;background:#0b1427;color:#CBD5E1;padding:8px 10px;border-radius:999px;font-size:11px;cursor:pointer;transition:.2s}.tag.active{border-color:#67E8F9;background:#164e63;color:#CFFAFE}.go{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(100deg,#67E8F9,#60A5FA);color:#082032;font-weight:900;cursor:pointer;margin-top:4px;box-shadow:0 8px 24px #22d3ee22}.go:hover{filter:brightness(1.07);transform:translateY(-1px)}.hint{font-size:11px;color:#64748B;line-height:1.55;margin:13px 1px 0}
+.main{min-width:0}.map-card{padding:12px;margin-bottom:17px}.map-head{display:flex;justify-content:space-between;align-items:center;padding:5px 6px 12px;gap:12px}.map-head strong{font-size:14px}.legend{display:flex;gap:12px;flex-wrap:wrap;color:#94A3B8;font-size:11px}.legend span{display:flex;align-items:center;gap:5px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.blue{background:var(--blue)}.dot.red{background:var(--red)}.dot.cyan{background:var(--cyan)}#map{height:390px;border-radius:15px;overflow:hidden;background:#17243a}.leaflet-container{font-family:Pretendard,sans-serif}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0f172a;color:#e2e8f0}.leaflet-popup-content{font-size:12px;line-height:1.55}.leaflet-control-attribution{font-size:9px!important}.map-note{font-size:10px;color:#64748B;padding:9px 5px 1px}.results-head{display:flex;align-items:end;justify-content:space-between;margin:22px 2px 12px;gap:12px}.results-head h2{font-size:18px;margin:0 0 5px}.results-head p{font-size:12px;color:var(--muted);margin:0}.count{font-size:11px;color:#A5F3FC;border:1px solid #155e75;background:#164e6338;border-radius:999px;padding:7px 10px;white-space:nowrap}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}.stat{padding:13px 15px;border-radius:15px;border:1px solid var(--line);background:#ffffff06}.stat small{color:#94A3B8;font-size:10px}.stat strong{display:block;font-size:19px;margin-top:6px;letter-spacing:-.03em}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.spot{padding:16px;border-radius:17px;border:1px solid var(--line);background:linear-gradient(135deg,#1e293bce,#111c30d9);cursor:pointer;transition:.2s;min-width:0}.spot:hover,.spot.selected{border-color:#22d3ee88;transform:translateY(-2px);box-shadow:0 12px 28px #02061755}.spot-top{display:flex;justify-content:space-between;align-items:start;gap:8px}.rank{font-size:10px;font-weight:900;color:#0f172a;background:var(--cyan);padding:5px 8px;border-radius:7px}.remaining{font-size:12px;color:var(--green);font-weight:800}.spot h3{font-size:15px;margin:11px 0 5px}.category{font-size:11px;color:#94A3B8}.metrics{display:flex;gap:10px;flex-wrap:wrap;margin:13px 0 11px;color:#CBD5E1;font-size:11px}.metrics b{color:#F8FAFC}.chips{display:flex;gap:5px;flex-wrap:wrap}.chip{font-size:10px;color:#A5F3FC;background:#164e634d;border:1px solid #155e7555;padding:4px 7px;border-radius:6px}.tip{font-size:11px;color:#94A3B8;line-height:1.5;margin:11px 0 0}.naver-link{display:inline-flex;margin-top:12px;color:#86EFAC;font-size:11px;font-weight:800;text-decoration:none;border-bottom:1px solid #22c55e66;padding-bottom:2px}.naver-link:hover{color:#BBF7D0}.empty{padding:28px;text-align:center;border:1px dashed #475569;border-radius:16px;color:#94A3B8;font-size:13px;line-height:1.7}.empty strong{color:#FBBF24;display:block;margin-bottom:5px}.warning{color:#FBBF24}.footer{font-size:10px;color:#64748B;line-height:1.7;margin-top:19px}.custom-marker{background:transparent;border:0}.pin{width:17px;height:17px;border:3px solid #e2e8f0;border-radius:50%;box-shadow:0 2px 9px #0009}.pin.start{background:#60A5FA}.pin.end{background:#FB7185}.pin.spot{width:20px;height:20px;background:#22D3EE;border-color:#ecfeff;box-shadow:0 0 0 5px #22d3ee35,0 2px 9px #0009}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.controls{position:static}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.wrap{padding:20px 14px 36px}.top-pill{display:none}.controls{padding:18px}.map-card{padding:9px}#map{height:310px}.cards{grid-template-columns:1fr}.summary{gap:7px}.stat{padding:11px}.stat strong{font-size:17px}.legend{gap:8px}.hero p{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">G</div><div><div class="brand-name">JBNU GAP</div><div class="brand-sub">CAMPUS BREAK SPOT FINDER</div></div></div><div class="top-pill">전북대학교 전주캠퍼스 · 19개 스팟 공강 최적화</div></header>
+<section class="hero"><div class="eyebrow">YOUR BREAK, BETTER PLANNED</div><h1>공강을 낭비하지 않는<br>가장 똑똑한 캠퍼스 동선</h1><p>출발 강의실과 다음 수업 위치, 공강 시간에 맞춰<br>지금 들르기 좋은 스팟을 찾아드려요.</p></section>
+<div class="layout">
+<aside class="glass controls">
+<h2 class="section-title"><span class="step">01</span> 이동 정보 설정</h2>
+<div class="field"><label for="origin">현재 위치 · 출발 강의실</label><div class="select-wrap"><select id="origin"></select></div></div>
+<div class="field"><label for="destination">다음 수업 · 강의실</label><div class="select-wrap"><select id="destination"></select></div></div>
+<div class="field"><label>총 공강 시간</label><div class="time-options" id="times"><button class="time-btn" data-time="30">30분</button><button class="time-btn active" data-time="45">45분</button><button class="time-btn" data-time="60">60분</button><button class="time-btn" data-time="90">90분</button><button class="time-btn" data-time="120">120분</button></div></div>
+<h2 class="section-title" style="margin-top:23px"><span class="step">02</span> 컨디션 · 목적 선택</h2>
+<div class="field"><label>원하는 조건을 모두 선택하세요</label><div class="tags" id="tags"></div></div>
+<button class="go" id="recommend">내 공강에 맞는 스팟 찾기 ↗</button>
+<p class="hint">이동 시간은 직선거리를 보행 속도로 환산한 추정치입니다. 실제 보행 경로·신호·혼잡도에 따라 달라질 수 있어요.</p>
+</aside>
+<main class="main">
+<section class="glass map-card"><div class="map-head"><strong>🧭 캠퍼스 동선 미리보기</strong><div class="legend"><span><i class="dot blue"></i>출발</span><span><i class="dot cyan"></i>추천 스팟</span><span><i class="dot red"></i>다음 수업</span></div></div><div id="map"></div><div class="map-note">점선은 출발 → 스팟 → 다음 강의실의 개략 동선입니다. 실제 도보 길찾기 경로가 아닙니다.</div></section>
+<div class="results-head"><div><h2>지금 들르기 좋은 곳</h2><p id="result-sub">동선과 이용 가능 시간을 계산하고 있어요.</p></div><span class="count" id="result-count">추천 대기 중</span></div>
+<div class="summary"><div class="stat"><small>총 공강</small><strong id="sum-total">45분</strong></div><div class="stat"><small>가장 여유로운 스팟</small><strong id="sum-best">—</strong></div><div class="stat"><small>예상 이동·대기</small><strong id="sum-cost">—</strong></div></div>
+<div id="cards" class="cards"></div>
+<div class="footer">※ 추천 데이터는 서비스 시연을 위한 Mock Data입니다. 장소명은 캠퍼스 내 시설 및 구정문 일대의 예시이며, 좌표·웨이팅·콘센트·팁은 현장 확인 전의 추정값입니다. 방문 전 운영 여부와 시설 정보를 확인하세요.<br>지도 © OpenStreetMap contributors · Leaflet</div>
+</main>
+</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const buildings={
+ "사범대학 본관":[35.84620,127.12810],
+ "진수당":[35.84495,127.12835],
+ "인문대학 1호관":[35.84618,127.13200],
+ "공과대학 1호관":[35.84810,127.12665],
+ "중앙도서관":[35.84715,127.13005]
+};
+const spots=[
+{id:"lib",name:"중앙도서관 1층 학습라운지",type:"학습 · 실내",lat:35.84712,lng:127.13005,wait:2,tags:["#조용한카공","#콘센트필수","#디지털디톡스_휴식"],plug:true,tip:"짧은 공강에는 자리부터 확인하고, 조용한 개인 학습에 집중해 보세요."},
+{id:"jin",name:"진수당 북카페",type:"카페 · 실내",lat:35.84502,lng:127.12848,wait:4,tags:["#조용한카공","#콘센트필수","#가성비"],plug:true,tip:"강의동 사이 이동 중 잠깐 쉬어가기 좋은 교내 카페 후보예요."},
+{id:"star",name:"구정문 스타벅스",type:"카페 · 구정문",lat:35.84655,lng:127.12448,wait:8,tags:["#조용한카공","#콘센트필수","#팀플가능"],plug:true,tip:"주문·혼잡 대기까지 감안해 공강이 넉넉할 때 추천해요."},
+{id:"sub",name:"구정문 서브웨이",type:"간편식 · 구정문",lat:35.84612,lng:127.12422,wait:7,tags:["#빠른혼밥","#가성비"],plug:false,tip:"주문 메뉴를 미리 정하면 식사 시간을 조금 더 아낄 수 있어요."},
+{id:"mom",name:"구정문 맘스터치",type:"식사 · 구정문",lat:35.84568,lng:127.12462,wait:10,tags:["#빠른혼밥","#가성비"],plug:false,tip:"피크 시간에는 대기 변동이 커서 여유 시간을 넉넉히 잡으세요."},
+{id:"plaza",name:"건지광장 벤치",type:"야외 · 휴식",lat:35.84635,lng:127.12925,wait:0,tags:["#디지털디톡스_휴식"],plug:false,tip:"휴대폰을 잠시 내려놓고 바깥 공기를 쐬며 머리를 환기해 보세요."},
+{id:"tree",name:"느티나무카페",type:"카페 · 교내",lat:35.84595,lng:127.12705,wait:5,tags:["#조용한카공","#가성비"],plug:true,tip:"교내에서 음료와 짧은 휴식을 해결하고 싶을 때 고려해 보세요."},
+{id:"team",name:"뉴실크로드센터 카페",type:"카페 · 교내",lat:35.84545,lng:127.12715,wait:5,tags:["#팀플가능","#콘센트필수","#조용한카공"],plug:true,tip:"팀원과 만날 때는 좌석 상황과 대화 가능 구역을 먼저 확인하세요."},
+{id:"yard",name:"제1학생회관 휴게공간",type:"휴식 · 실내",lat:35.84415,lng:127.12625,wait:2,tags:["#가성비","#디지털디톡스_휴식","#빠른혼밥"],plug:false,tip:"가볍게 쉬거나 간단한 간식을 해결하기 좋은 교내 대안 공간이에요."},
+
+// 추가 10곳: 공식 시설 안내를 바탕으로 구성한 세부 공간 데이터.
+// 층별 세부 좌표는 건물 대표 좌표에 근사했으며, 실내 위치·좌석·콘센트는 현장 확인이 필요합니다.
+{id:"lib4",name:"중앙도서관 4층 일반열람실",type:"도서관 · 개인 열람",lat:35.84712,lng:127.13005,wait:2,tags:["#조용한카공","#콘센트필수"],plug:true,tip:"칸막이형·노트북 열람대가 있는 개인 학습 공간입니다. 좌석 및 출입 조건을 확인하세요."},
+{id:"lib2",name:"중앙도서관 2층 정보공유공간(LC)",type:"도서관 · 디지털 학습",lat:35.84712,lng:127.13005,wait:2,tags:["#조용한카공","#콘센트필수","#팀플가능"],plug:true,tip:"개인학습실(Carrel), 스마트 테이블, 노트북 열람대 등 학습 인프라가 안내된 공간입니다."},
+{id:"lib3",name:"중앙도서관 3층 인문사회자료실",type:"도서관 · 자료 열람",lat:35.84712,lng:127.13005,wait:2,tags:["#조용한카공","#디지털디톡스_휴식"],plug:false,tip:"인문·사회·언어·문학·역사 분야 자료를 찾아 읽거나 과제 자료를 조사해 보세요."},
+{id:"group",name:"중앙도서관 3층 그룹학습실",type:"도서관 · 협업 학습",lat:35.84712,lng:127.13005,wait:4,tags:["#팀플가능","#콘센트필수"],plug:true,tip:"그룹학습실은 이용 신청·예약 또는 이용 조건이 있을 수 있으니 도서관 안내를 확인하세요."},
+{id:"lib2nd",name:"제2도서관",type:"도서관 · 학습",lat:35.84762,lng:127.13062,wait:3,tags:["#조용한카공","#콘센트필수"],plug:true,tip:"자료 소장 위치와 실제 운영 여부를 도서관 홈페이지에서 확인한 뒤 방문하세요."},
+{id:"learning",name:"학습도서관",type:"도서관 · 열람",lat:35.84782,lng:127.12972,wait:3,tags:["#조용한카공","#콘센트필수"],plug:true,tip:"캠퍼스 안내도에 별도 도서관 시설로 표기된 공간입니다. 이용 가능 여부를 확인하세요."},
+{id:"han",name:"한승헌도서관",type:"법학도서관 · 학습",lat:35.84755,lng:127.13215,wait:3,tags:["#조용한카공","#디지털디톡스_휴식"],plug:false,tip:"학교 공지 기준 평일 09~18시 운영, 주말·공휴일 및 대관일 휴관입니다. 방문 전 공지를 확인하세요."},
+{id:"sky",name:"인터내셔널센터 스카이라운지",type:"교내 · 휴식 라운지",lat:35.84545,lng:127.12715,wait:2,tags:["#디지털디톡스_휴식"],plug:false,tip:"뉴실크로드센터 4층 옥상 휴게공간으로 소개된 장소입니다. 실제 개방 여부와 출입 가능 여부를 확인하세요."},
+{id:"medical",name:"의학도서관 열람실",type:"분관 도서관 · 열람",lat:35.84910,lng:127.13625,wait:3,tags:["#조용한카공","#콘센트필수"],plug:true,tip:"의학·보건 분야 중심의 분관입니다. 이용 대상 및 출입 조건을 먼저 확인하세요."},
+{id:"planA",name:"플랜에이스터디카페 전북대센터",type:"스터디카페 · 구정문 인근",lat:35.84605,lng:127.12355,wait:3,tags:["#조용한카공","#콘센트필수","#팀플가능"],plug:true,tip:"유료 스터디카페입니다. 이용권·요금과 좌석 상황을 확인한 뒤 이용하세요."}
+];
+const tagList=["#조용한카공","#콘센트필수","#빠른혼밥","#가성비","#디지털디톡스_휴식","#팀플가능"];
+let selectedTags=new Set(),total=45,results=[],selectedId=null;
+const originEl=document.getElementById("origin"),destEl=document.getElementById("destination");
+Object.keys(buildings).forEach((name,i)=>{originEl.add(new Option(name,name));destEl.add(new Option(name,name));});
+originEl.value="사범대학 본관";destEl.value="중앙도서관";
+document.getElementById("tags").innerHTML=tagList.map(t=>`<button class="tag" data-tag="${t}">${t}</button>`).join("");
+document.querySelectorAll(".tag").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.tag;if(selectedTags.has(t)){selectedTags.delete(t);b.classList.remove("active")}else{selectedTags.add(t);b.classList.add("active")}}));
+document.querySelectorAll(".time-btn").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".time-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");total=Number(b.dataset.time);document.getElementById("sum-total").textContent=total+"분"}));
+const map=L.map("map",{scrollWheelZoom:false}).setView([35.8461,127.1282],16);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+let layers={route:[],markers:[]};
+function clearMap(){layers.route.forEach(x=>map.removeLayer(x));layers.markers.forEach(x=>map.removeLayer(x));layers={route:[],markers:[]}}
+function pin(kind){return L.divIcon({className:"custom-marker",html:`<div class="pin ${kind}"></div>`,iconSize:[22,22],iconAnchor:[11,11]})}
+function drawMap(activeId=null){
+ clearMap();const start=buildings[originEl.value],end=buildings[destEl.value];
+ const sm=L.marker(start,{icon:pin("start")}).addTo(map).bindPopup(`<b>출발</b><br>${originEl.value}`);
+ const em=L.marker(end,{icon:pin("end")}).addTo(map).bindPopup(`<b>다음 수업</b><br>${destEl.value}`);
+ layers.markers.push(sm,em);
+ const visible=results.filter(r=>r.available>=15);
+ visible.forEach(r=>{const isActive=r.spot.id===activeId;const m=L.marker([r.spot.lat,r.spot.lng],{icon:pin("spot")}).addTo(map).bindPopup(`<b>${r.spot.name}</b><br>이용 가능 ${r.available}분`);layers.markers.push(m);if(isActive)m.openPopup()});
+ if(activeId){const r=results.find(x=>x.spot.id===activeId);if(r){const p=[start,[r.spot.lat,r.spot.lng],end];layers.route.push(L.polyline(p,{color:"#67E8F9",weight:4,dashArray:"7 9",opacity:.95}).addTo(map));map.flyTo([r.spot.lat,r.spot.lng],17,{duration:1.1});return}}
+ map.fitBounds(L.latLngBounds([start,end,...visible.map(r=>[r.spot.lat,r.spot.lng])]),{padding:[35,35],maxZoom:16});
+}
+function haversine(a,b){const R=6371000,rad=x=>x*Math.PI/180,dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]);const q=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+function walkMin(a,b){return Math.max(1,Math.ceil(haversine(a,b)/75))}
+function calculate(){
+ const start=buildings[originEl.value],end=buildings[destEl.value];
+ results=spots.map(spot=>{const to=walkMin(start,[spot.lat,spot.lng]),from=walkMin([spot.lat,spot.lng],end),travel=to+from,used=travel+spot.wait,available=total-used;const overlap=[...selectedTags].filter(t=>spot.tags.includes(t)).length;return{spot,to,from,travel,used,available,overlap,score:available+overlap*0.01}}).sort((a,b)=>b.score-a.score);
+ const viable=results.filter(r=>r.available>=15);
+ document.getElementById("sum-total").textContent=total+"분";
+ document.getElementById("sum-best").textContent=viable.length?viable[0].available+"분":"없음";
+ document.getElementById("sum-cost").textContent=viable.length?viable[0].used+"분":"—";
+ document.getElementById("result-count").textContent=viable.length+"곳 추천 가능";
+ document.getElementById("result-sub").textContent=selectedTags.size?`선택 조건 ${selectedTags.size}개 · 여유 시간 많은 순으로 정렬`:"시간 효율이 높은 순으로 정렬했어요.";
+ const cards=document.getElementById("cards");
+ if(!viable.length){cards.innerHTML=`<div class="empty" style="grid-column:1/-1"><strong>지금 동선에서는 여유 시간이 부족해요.</strong>모든 스팟의 예상 이용 가능 시간이 15분 미만입니다.<br>공강 시간을 늘리거나, 출발·도착 강의실과 가까운 장소를 선택해 보세요.</div>`}
+ else{cards.innerHTML=viable.map((r,i)=>`<article class="spot ${selectedId===r.spot.id?"selected":""}" data-id="${r.spot.id}"><div class="spot-top"><span class="rank">#${String(i+1).padStart(2,"0")} BEST MATCH</span><span class="remaining">약 ${r.available}분 이용</span></div><h3>${r.spot.name}</h3><div class="category">${r.spot.type}</div><div class="metrics"><span>🚶 이동 <b>${r.travel}분</b></span><span>⏳ 대기 <b>${r.spot.wait}분</b></span><span>🔌 콘센트 <b>${r.spot.plug?"있음":"없음"}</b></span></div><div class="chips">${r.spot.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</div><p class="tip">💡 ${r.spot.tip}</p><a class="naver-link" href="https://map.naver.com/p/search/${encodeURIComponent("전북대학교 "+r.spot.name)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">네이버지도에서 위치 확인 ↗</a></article>`).join("");
+ cards.querySelectorAll(".spot").forEach(el=>el.addEventListener("click",()=>{selectedId=el.dataset.id;cards.querySelectorAll(".spot").forEach(x=>x.classList.toggle("selected",x.dataset.id===selectedId));drawMap(selectedId)}))}
+ drawMap(selectedId&&viable.some(r=>r.spot.id===selectedId)?selectedId:null);
+}
+document.getElementById("recommend").addEventListener("click",()=>{selectedId=null;calculate()});
+originEl.addEventListener("change",()=>{selectedId=null;calculate()});destEl.addEventListener("change",()=>{selectedId=null;calculate()});
+calculate();setTimeout(()=>map.invalidateSize(),250);
+</script>
+</body></html>

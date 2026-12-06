@@ -1,0 +1,6 @@
+{
+  "name": "JBNU GAP — 전북대 공강 네비게이터",
+  "description": "전북대학교 단과대 독서실·도서관·구정문 동선과 이동시간·점심 피크 웨이팅을 역산해 진짜 머물 수 있는 공강 스팟을 추천하는 캠퍼스 네비게이터",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
